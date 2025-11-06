@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    .history-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .history-section li {
+      background: #ecf0f1;
+      margin: 5px 0;
+      padding: 10px;
+      border-left: 5px solid #3498db;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Bank Management System</h1>
+
+    <div class="account-section">
+      <input type="text" id="accountName" placeholder="Enter Account Name" />
+      <button onclick="createAccount()">Create Account</button>
+    </div>
+
+    <div class="transaction-section">
+      <select id="accountSelect"></select>
+      <input type="number" id="amount" placeholder="Amount" />
+      <button onclick="deposit()">Deposit</button>
+      <button onclick="withdraw()">Withdraw</button>
+    </div>
+
+    <div class="history-section">
+      <h2>Transaction History</h2>
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const accounts = {};
+
+    function createAccount() {
+      const name = document.getElementById("accountName").value.trim();
+      if (!name || accounts[name]) {
+        alert("Invalid or duplicate account name.");
+        return;
+      }
+      accounts[name] = { balance: 0, history: [] };
+      updateAccountList();
+      alert(`Account "${name}" created.`);
+    }
+
+    function updateAccountList() {
+      const select = document.getElementById("accountSelect");
+      select.innerHTML = "";
+      for (let name in accounts) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        select.appendChild(option);
+      }
+      updateHistory();
+    }
+
+    function deposit() {
+      const name = document.getElementById("accountSelect").value;
+      const amount = parseFloat(document.getElementById("amount").value);
+      if (amount <= 0) return alert("Enter a valid amount.");
+      accounts[name].balance += amount;
+      accounts[name].history.push(`Deposited $${amount}`);
+      updateHistory();
+    }
+
+    function withdraw() {
+      const name = document.getElementById("accountSelect").value;
+      const amount = parseFloat(document.getElementById("amount").value);
+      if (amount <= 0 || amount > accounts[name].balance) {
+        return alert("Invalid withdrawal amount.");
+      }
+      accounts[name].balance -= amount;
+      accounts[name].history.push(`Withdrew $${amount}`);
+      updateHistory();
+    }
+
+    function updateHistory() {
+      const name = document.getElementById("accountSelect").value;
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      if (!name || !accounts[name]) return;
+      accounts[name].history.forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        list.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
